@@ -1,0 +1,12 @@
+ p | matrix size (rows x cols) | rank (mod 2^31-1, mod 1000003) | lower bound
+ 0 | 96 x 10 | 10, 10 | ceil(10/1) = 10
+ 1 | 240 x 60 | 60, 60 | ceil(60/5) = 12
+ 2 | 320 x 150 | 150, 150 | ceil(150/10) = 15
+ 3 | 240 x 200 | 165, 165 | ceil(165/10) = 17
+ 4 | 96 x 150 | 80, 80 | ceil(80/5) = 16
+ 5 | 16 x 60 | 15, 15 | ceil(15/1) = 15
+best Koszul-flattening lower bound: R(T) >= 17
+
+real	0m0.042s
+user	0m0.038s
+sys	0m0.004s

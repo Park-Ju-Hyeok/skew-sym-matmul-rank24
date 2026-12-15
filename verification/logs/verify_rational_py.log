@@ -1,0 +1,7 @@
+tensor identities over Q: 960/960 exact
+2000 random exact products == A@B: True
+rank 24 | nonzero entries 379 | max denominator 1152
+
+real	0m1.742s
+user	0m1.701s
+sys	0m0.012s

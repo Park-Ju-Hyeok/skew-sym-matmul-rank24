@@ -1,0 +1,2 @@
+worst abs error over 1000 random float products: 9.99e-15
+multiplications: 24 (this algorithm) | 42 (naive structured; count from earlier notes, not recomputed here) | 64 (schoolbook 4x4)

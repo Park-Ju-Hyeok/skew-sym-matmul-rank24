@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+% Proof-status tags used throughout the paper
+\newcommand{\tagE}{\textsf{[E]}}   % exact computer verification (rational arithmetic), reproducible from the repository
+\newcommand{\tagA}{\textsf{[A]}}   % analytic argument written in this paper
+\newcommand{\tagH}{\textsf{[H]}}   % heuristic / exploratory, no claim depends on it
+\newcommand{\tagU}{\textsf{[Open]}}% not checked
+
+\emergencystretch=3em
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{An exact rational rank-$24$ bilinear algorithm for\\
+$4\times4$ skew-symmetric $\times$ symmetric matrix multiplication}
+\author{Park JuHyeok\\[2pt]\small ORCID: \href{https://orcid.org/0009-0003-7180-273X}{0009-0003-7180-273X}}
+\date{December 15, 2026\\[2pt]\small Working draft --- see Section~\ref{sec:status} for the proof status of each result}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $T$ be the bilinear map $(A,B)\mapsto AB$ from $4\times4$ skew-symmetric matrices
+($\dim 6$) times $4\times4$ symmetric matrices ($\dim 10$) to $M_4$; its image lies in the
+$15$-dimensional space of trace-free matrices. We give an explicit decomposition of $T$ into
+$24$ rank-one terms with rational coefficients (denominators $\le 1152$), so the tensor rank over $\Q$ satisfies
+$R_{\Q}(T)\le 24$. The certificate is a data file; correctness is checked in exact rational arithmetic
+(all $6\cdot10\cdot16=960$ coefficient identities). We also reproduce the Koszul-flattening lower bound
+$R(T)\ge 17$. We have \emph{not} compared $24$ with the literature on structured matrix multiplication, and we found no
+decomposition with fewer than $24$ terms. The paper has not been peer reviewed.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Matrix multiplication tensors with structured factors (symmetric, skew-symmetric, \dots) are less crowded
+than the general $\langle n,n,n\rangle$ case, where tables of best known ranks are heavily optimised.
+We study the smallest non-trivial skew$\times$symmetric case $n=4$:
+\[
+T:\ \mathfrak{so}_4\times \mathrm{Sym}_4\to M_4,\qquad T(A,B)=AB .
+\]
+\paragraph{Results.}
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \tagE\ $R_{\Q}(T)\le 24$, by an explicit rational decomposition (Theorem~\ref{thm:ub}).
+\item \tagE\ $R(T)\ge 17$ over any field of characteristic $0$, by Koszul flattening with $p=3$ (Proposition~\ref{prop:lb}).
+\item \tagE\ The same decomposition exists over $\Q(\sqrt6)$ in a sparser, more symmetric form, and an explicit
+ rescaling that is an automorphism of $T$ turns it into the rational one (Section~\ref{sec:found}).
+\end{enumerate}
+Section~\ref{sec:status} lists what is \emph{not} known (comparison with the literature, any rank below $24$).
+
+\paragraph{Proof-status tags.}
+\tagE\ exact computer verification in rational arithmetic, reproducible from the repository with the Python standard library only;
+\tagA\ analytic argument written in this paper; \tagH\ heuristic or exploratory step on which no claim depends;
+\tagU\ not checked.
+
+\section{Conventions}\label{sec:conv}
+Write $E_{ij}$ for the matrix units. Coordinates:
+\begin{align*}
+A&=\sum_{a=1}^{6}x_a K_a,\quad K_{(i,j)}=E_{ij}-E_{ji},\ (i,j)\in\{01,02,03,12,13,23\},\\
+B&=\sum_{b=1}^{10}y_b S_b,\quad S_{(i,j)}=E_{ij}+E_{ji}\ (i<j),\ S_{(i,i)}=E_{ii},\ i\le j,\\
+C&=AB,\quad c=4i+k\ \text{ indexes the entry }(i,k).
+\end{align*}
+Then $T=\sum T_{abc}\,e_a\otimes f_b\otimes g_c\in\R^6\otimes\R^{10}\otimes\R^{16}$ has integer entries in $\{0,\pm1\}$,
+and the \emph{rank} $R_F(T)$ over a field $F$ is the least $R$ with
+\begin{equation}\label{eq:dec}
+T_{abc}=\sum_{r=1}^{R}U_{ar}V_{br}W_{cr}\qquad(U,V,W\text{ with entries in }F).
+\end{equation}
+Equivalently, $C_c=\sum_r (U_{\cdot r}\!\cdot x)(V_{\cdot r}\!\cdot y)\,W_{cr}$ computes $AB$ with $R$ non-scalar multiplications.
+
+\section{The upper bound}\label{sec:ub}
+\begin{theorem}[\tagE]\label{thm:ub}
+The matrices $U\in\Q^{6\times24}$, $V\in\Q^{10\times24}$, $W\in\Q^{16\times24}$ stored in
+\texttt{data/skewsym\_r24\_rational.json} satisfy \eqref{eq:dec} with $R=24$. Hence $R_{\Q}(T)\le 24$.
+\end{theorem}
+\emph{Verification.} \texttt{verification/code/verify\_rational.py} builds $T$ directly from the definition $AB$ and checks
+the $960$ identities \eqref{eq:dec} with \texttt{fractions.Fraction} (no floating point); it additionally checks $2000$ random rational pairs
+$(A,B)$. All pass (log: \texttt{verification/logs/verify\_rational\_py.log}). The data have $379$ nonzero entries
+($80$ in $U$, $115$ in $V$, $184$ in $W$) and maximal denominator $1152$. \qed
+
+\begin{remark}
+The certificate is a finite computation; no property of the solution beyond \eqref{eq:dec} is needed. The scripts
+verify the file as stored, so a reader can audit the claim without trusting how the file was produced (Section~\ref{sec:found}).
+\end{remark}
+
+\section{The lower bound}\label{sec:lb}
+Let $V=F^6$ be the skew factor. For $0\le p\le5$ define the Koszul flattening
+\[
+\Phi_p:\ \Lambda^pV\otimes B^{*}\to\Lambda^{p+1}V\otimes C,\qquad
+e_I\otimes f_b\ \longmapsto\ \sum_{a\notin I} e_I\wedge e_a\otimes \sum_c T_{abc}\,g_c .
+\]
+\begin{lemma}[\tagA]\label{lem:flat}
+If $T$ has rank $R$ then $\rk\Phi_p\le R\binom{5}{p}$.
+\end{lemma}
+\begin{proof}
+$T\mapsto\Phi_p(T)$ is linear, so $\rk\Phi_p(T)\le\sum_r\rk\Phi_p(u_r\otimes v_r\otimes w_r)$. For a rank-one tensor,
+$\Phi_p=(\alpha\mapsto\alpha\wedge u)\otimes(\beta\mapsto v(\beta)\,w)$, of rank $\rk(\,\cdot\wedge u\,|\,\Lambda^pV)\cdot1$.
+For $u\ne0$ the kernel of $\alpha\mapsto\alpha\wedge u$ on $\Lambda^pV$ is $u\wedge\Lambda^{p-1}V$, of dimension $\binom{5}{p-1}$, so the rank is
+$\binom6p-\binom5{p-1}=\binom5p$.
+\end{proof}
+\begin{proposition}[\tagE]\label{prop:lb}
+The ranks of $\Phi_p$ (computed modulo the primes $2^{31}-1$ and $1000003$; a rank modulo a prime is a lower bound for the rank over $\Q$) are
+\begin{center}
+\begin{tabular}{@{}c c c c c c c@{}}\toprule
+$p$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$\\\midrule
+$\rk\Phi_p$ & $10$ & $60$ & $150$ & $165$ & $80$ & $15$\\
+$\lceil\rk\Phi_p/\binom5p\rceil$ & $10$ & $12$ & $15$ & $\mathbf{17}$ & $16$ & $15$\\\bottomrule
+\end{tabular}
+\end{center}
+Consequently $R(T)\ge17$ over every field of characteristic $0$.
+\end{proposition}
+\emph{Verification.} \texttt{verification/code/koszul\_lower\_bound.py}; the matrices are built from the exact integer tensor.
+The bound is the Landsberg--Ottaviani Koszul-flattening argument specialised to this tensor; only Lemma~\ref{lem:flat} is used. \qed
+
+\section{How the certificate was found}\label{sec:found}
+This section is \tagH\ in its search part and \tagE\ in its final step; nothing in Sections~\ref{sec:ub}--\ref{sec:lb} depends on it.
+
+\paragraph{Numerical search \tagH.}
+Levenberg--Marquardt from random starts finds real decompositions with $R=24$ (relative error $\approx10^{-15}$).
+Reweighted $\ell_1$ regularisation (IRLS) followed by refitting with a fixed zero pattern gave an exact (to $10^{-15}$) solution
+with $389$ of the $768$ entries equal to $0$. After normalising the per-term scalings $(u_r,w_r)\mapsto(\lambda u_r,\lambda^{-1}w_r)$,
+$(v_r,w_r)\mapsto(\mu v_r,\mu^{-1}w_r)$ the solution set near this point has dimension $3$.
+
+\paragraph{Pinning the remaining parameters \tagH.}
+Fixing one entry to $1/(2\sqrt6)$ and two others to $1/6$ and $4/21$ makes the point isolated; then $324$ of $328$ free
+nonzero entries are of the form $p/q$ or $p\sqrt6/q$ to within $10^{-9}$ ($q\le96$), and a $65$-digit Newton refinement identifies the other
+four as $-\tfrac{49\sqrt6}{192},\ \pm\tfrac{7\sqrt6}{144},\ \tfrac{8\sqrt6}{147}$.
+
+\paragraph{An exact solution over $\Q(\sqrt6)$ \tagE.}
+Every entry is then $a+b\sqrt6$ with $a,b\in\Q$ (data file \texttt{skewsym\_r24\_Qsqrt6.json}, $188$ of the $379$ nonzero entries involve $\sqrt6$),
+and \texttt{verify\_Qsqrt6.py} checks all $960$ identities exactly in $\Q(\sqrt6)$.
+
+\paragraph{Removing $\sqrt6$ \tagA/\tagE.}
+\begin{lemma}[\tagA]\label{lem:resc}
+Let $(U,V,W)$ satisfy \eqref{eq:dec}, and let $\lambda_a,\mu_b,\nu_c\ne0$ satisfy $\lambda_a\mu_b\nu_c=1$ whenever $T_{abc}\ne0$.
+Then $(\lambda_aU_{ar},\mu_bV_{br},\nu_cW_{cr})$ is again a decomposition of $T$. Moreover, for any $\theta_r,\phi_r\ne0$,
+$(\theta_r u_r,\ \phi_r v_r,\ (\theta_r\phi_r)^{-1}w_r)$ per term leaves each product unchanged.
+\end{lemma}
+\begin{proof}
+The coefficient identity is multiplied by $\lambda_a\mu_b\nu_c$, which equals $1$ on the support of $T$, and zero entries stay zero.
+The second statement is clear.
+\end{proof}
+Such $(\lambda,\mu,\nu)$ come from the automorphisms $(A,B,C)\mapsto(PAP^{T},P^{-T}BP^{-1},PCP^{-1})$ of $T$ with
+$P=\diag(d_0,\dots,d_3)$, since $(PAP^T)(P^{-T}BP^{-1})=P(AB)P^{-1}$: put $\lambda_{(i,j)}=d_id_j$, $\mu_{(j,k)}=(d_jd_k)^{-1}$,
+$\nu_{(i,k)}=d_k/d_i$. On a chain $A_{ij}B_{jk}\to C_{ik}$ the product is $1$, which covers the whole support of $T$.
+We take $d=(1,\sqrt6,\sqrt6,1)$. A computation shows that after this rescaling every column $u_r$, $v_r$, $w_r$ is either entirely rational
+or entirely a rational multiple of $\sqrt6$, and that each term has an even number of columns of the second kind;
+dividing those columns by $\sqrt6$ and multiplying $w_r$ by the (rational) power $6^{m_r}$ finishes the job. This is carried out by
+\texttt{verification/code/derive\_rational\_from\_Qsqrt6.py}, which reproduces the rational data file entry by entry \tagE.
+
+\begin{remark}
+The observation that this particular $P$ works is empirical (the parity pattern of the $\sqrt6$-entries, up to a global shift on the skew factor,
+equals $\epsilon_i+\epsilon_j$, $\epsilon_j+\epsilon_k$, $\epsilon_i+\epsilon_k$ for $\epsilon=(0,1,1,0)$). We do not know whether the
+presence of $\sqrt6$ in the sparse solution is intrinsic or an artefact of the zero pattern chosen by the search.
+\end{remark}
+
+\paragraph{A caution.}
+An early identification of $\tfrac1{2\sqrt6}$ with \texttt{mpmath.findpoly} was an artefact: the polynomial $(1-24x^2)^3$ has a triple root, so it
+accepts numbers within $\sim10^{-17}$ of $1/(2\sqrt6)$ at a $10^{-38}$ tolerance. The values were in fact $2.8\cdot10^{-17}$ (relative) off.
+Only exact-arithmetic verification (Theorem~\ref{thm:ub}) should be trusted.
+
+\section{Status of results and open items}\label{sec:status}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.50\textwidth}cp{0.36\textwidth}@{}}\toprule
+Claim & Tag & Where\\\midrule
+$R_{\Q}(T)\le24$ & \tagE & Thm.~\ref{thm:ub}, \texttt{verify\_rational.py}\\
+$R_{\Q(\sqrt6)}(T)\le24$ (intermediate) & \tagE & \texttt{verify\_Qsqrt6.py}\\
+rational file $=$ rescaling of the $\Q(\sqrt6)$ file & \tagE & \texttt{derive\_rational\_from\_Qsqrt6.py}\\
+flattening inequality & \tagA & Lemma~\ref{lem:flat}\\
+$R(T)\ge17$ & \tagE & Prop.~\ref{prop:lb}, \texttt{koszul\_lower\_bound.py}\\
+rescaling lemma & \tagA & Lemma~\ref{lem:resc}\\
+search procedure & \tagH & \texttt{search/} (not push-button)\\
+24 improves on the literature for this format & \tagU & not checked\\
+any decomposition with $R\le23$ & \tagU & none found\\
+lower bound $>17$ & \tagU & larger Young flattenings not computed\\\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Open problems.}
+(i) Determine the best known bound for $\mathfrak{so}_4\times\mathrm{Sym}_4$ and compare. (ii) Search for $R\le23$ (numerical attempts at $23$ and $22$
+in earlier exploration all failed to converge, which is evidence only). (iii) Better lower bounds. (iv) Whether the construction generalises to other $n$.
+
+\section*{AI-assistance statement}
+This work was produced with substantial AI assistance (Claude, Anthropic): the numerical search, the identification of the algebraic structure, the verification scripts, and
+the text of this note. The author takes responsibility for the contents. The paper has \emph{not} been peer reviewed; the claims marked \tagE\ rest on short exact-arithmetic scripts included in the repository,
+which a reader can and should re-run.
+
+\end{document}
