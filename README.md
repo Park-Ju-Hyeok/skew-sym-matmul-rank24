@@ -1,6 +1,6 @@
 # An Exact Rational Rank-24 Algorithm for 4×4 Skew-Symmetric × Symmetric Matrix Multiplication
 
-<!-- DOI badge: add after the first Zenodo release -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25238026.svg)](https://doi.org/10.5281/zenodo.25238026)
 
 **Author:** Park JuHyeok ([ORCID 0009-0003-7180-273X](https://orcid.org/0009-0003-7180-273X))  
 **Status:** working draft · 2026-12-15  
@@ -81,7 +81,9 @@ the definition `AB` and checks all 960 coefficient identities exactly.
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff) (GitHub's *Cite this repository* button). A DOI can be added after linking the repository to Zenodo and creating a release.
+See [`CITATION.cff`](CITATION.cff) (GitHub's *Cite this repository* button), or cite the archived version:
+
+> Park JuHyeok. *An Exact Rational Rank-24 Algorithm for 4×4 Skew-Symmetric × Symmetric Matrix Multiplication* (v0.1.0, working draft). Zenodo, 2026. https://doi.org/10.5281/zenodo.25238026
 
 ## AI-assistance statement
 

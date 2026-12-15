@@ -8,6 +8,6 @@ authors:
 version: "0.1.0"
 date-released: 2026-12-15
 type: report
-# doi: add after the first Zenodo release
-# repository-code: add the GitHub URL after publishing
+doi: 10.5281/zenodo.25238026
+repository-code: "https://github.com/Park-Ju-Hyeok/skew-sym-matmul-rank24"
 license: MIT
