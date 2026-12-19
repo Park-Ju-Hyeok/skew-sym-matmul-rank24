@@ -1,6 +1,6 @@
 # An Exact Rational Rank-24 Algorithm for 4×4 Skew-Symmetric × Symmetric Matrix Multiplication
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25416284.svg)](https://doi.org/10.5281/zenodo.25416284)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25238026.svg)](https://doi.org/10.5281/zenodo.25238026)
 
 **Author:** Park JuHyeok ([ORCID 0009-0003-7180-273X](https://orcid.org/0009-0003-7180-273X))  
 **Status:** working draft · revised 2026-12-19 (first version 2026-12-15)  
@@ -22,7 +22,7 @@ takes values in the 15-dimensional space of trace-free matrices. We give an expl
 |---|---|
 | Tensor | `T : so(4) × Sym(4) → M₄`, size 6 × 10 × 16 |
 | Upper bound | **R_ℚ(T) ≤ 24**, exact rational certificate: [`data/skewsym_r24_rational.json`](data/skewsym_r24_rational.json) |
-| Lower bound | **R(T) ≥ 17** (Koszul flattening, p = 3, rank Φ₃ = 165, ⌈165/10⌉ = 17) |
+| Lower bound | **R(T) ≥ 18** (multi-factor Koszul flattening Λ⁵A⊗Λ⁷B → Λ⁶A⊗Λ⁸B⊗C, 720 × 720, exact rank 615 over ℚ, rank-one multiplier 36, 17·36 = 612 < 615, so ⌈615/36⌉ = 18). The single-factor Koszul flattening (p = 3, rank Φ₃ = 165) gives only 17. No candidate in the scanned multi-Koszul family gives 19 |
 | Intermediate solution | the same decomposition over ℚ(√6), sparser: [`data/skewsym_r24_Qsqrt6.json`](data/skewsym_r24_Qsqrt6.json) |
 | Local rigidity (new) | at the stored point the Jacobian kernel has dimension **63 = 48 + 15** (per-term scalings + GL₄); **51 = 48 + 3** with the zero pattern frozen. The solution set near the point is one gauge orbit, so the √6 is a gauge artefact of the pinning |
 | R ≤ 23 (new, exploratory) | no decomposition found; the best runs at R = 23 are approximate decompositions whose coefficients diverge — evidence only, not a bound |
@@ -35,10 +35,10 @@ Conventions: `A = Σ x_a K_a` with `K_(i,j) = E_ij − E_ji` for `(i,j)` in `01,
 
 | Tag | Meaning | Where it applies |
 |---|---|---|
-| **[E]** | exact computer verification in rational arithmetic (`fractions.Fraction`), reproducible with the Python standard library | R ≤ 24 over ℚ (960/960 identities + 2000 random products); same over ℚ(√6); rational file = rescaling of the ℚ(√6) file; Koszul ranks ⇒ R ≥ 17; Jacobian kernel dimensions 63 / 51 (exact, ranks mod p) |
+| **[E]** | exact computer verification in rational arithmetic (`fractions.Fraction`), reproducible with the Python standard library | R ≤ 24 over ℚ (960/960 identities + 2000 random products); same over ℚ(√6); rational file = rescaling of the ℚ(√6) file; Koszul ranks ⇒ R ≥ 17; multi-Koszul rank 615 ⇒ R ≥ 18; Jacobian kernel dimensions 63 / 51 (exact, ranks mod p) |
 | **[A]** | analytic argument written in the paper | flattening inequality; rescaling lemma (automorphisms of `T`); smooth point / orbit lemma (given the exact kernel dimensions) |
 | **[H]** | heuristic / exploratory, no claim depends on it | the numerical search that produced the solution (`search/`); the R ≤ 23 experiments (`search/r23/`); absence of signed-permutation symmetry of the 24-term set (floating point) |
-| **[Open]** | not checked | comparison of 24 with the literature for this format; any decomposition with R ≤ 23 (none found, not excluded); border rank < 24; other components / zero patterns of the 24-term variety; lower bounds above 17 |
+| **[Open]** | not checked | comparison of 24 with the literature for this format; any decomposition with R ≤ 23 (none found, not excluded); border rank < 24; other components / zero patterns of the 24-term variety; lower bounds above 18 (larger Young flattenings; the scanned multi-Koszul family stops at 18) |
 
 Reproduction status: every script in `verification/code/` was run (Python 3.12.3; the first four on 2026-12-15, `jacobian_gauge.py` added and all re-run on 2026-12-19) and passes; logs are in `verification/logs/`.
 **The search that discovered the solution is not a push-button pipeline** (its intermediate state is not archived); the certificate is what is reproducible.
@@ -74,6 +74,8 @@ bash verification/run_all.sh
 # or one at a time
 python3 verification/code/verify_rational.py
 python3 verification/code/koszul_lower_bound.py
+python3 verification/code/multi_koszul_18.py          # R >= 18 (standard library only)
+python3 verification/code/multi_koszul_exact_scan.py  # optional, needs SymPy
 python3 verification/code/jacobian_gauge.py
 
 # use the algorithm
@@ -87,7 +89,7 @@ the definition `AB` and checks all 960 coefficient identities exactly.
 
 See [`CITATION.cff`](CITATION.cff) (GitHub's *Cite this repository* button), or cite the archived version:
 
-> Park JuHyeok. *An Exact Rational Rank-24 Algorithm for 4×4 Skew-Symmetric × Symmetric Matrix Multiplication* (v0.2.0, working draft). Zenodo, 2026. https://doi.org/10.5281/zenodo.25416284
+> Park JuHyeok. *An Exact Rational Rank-24 Algorithm for 4×4 Skew-Symmetric × Symmetric Matrix Multiplication* (v0.1.0, working draft). Zenodo, 2026. https://doi.org/10.5281/zenodo.25238026
 
 ## AI-assistance statement
 

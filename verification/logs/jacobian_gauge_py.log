@@ -8,6 +8,6 @@ generators: 64 (48 per-term + 16 gl_4); generators with J g != 0 (exact): 0
   rank of Jacobian mod p        : 328  -> dim ker J <= 51 over Q
 RESULT: dim ker J = 63 (all variables) and 51 (zero pattern frozen) = dim of the gauge orbits; locally rigid modulo GL_4 x per-term scalings
 
-real	0m7.684s
-user	0m7.582s
-sys	0m0.012s
+real	0m8.158s
+user	0m8.103s
+sys	0m0.016s

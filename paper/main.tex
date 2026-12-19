@@ -43,8 +43,9 @@ Let $T$ be the bilinear map $(A,B)\mapsto AB$ from $4\times4$ skew-symmetric mat
 $15$-dimensional space of trace-free matrices. We give an explicit decomposition of $T$ into
 $24$ rank-one terms with rational coefficients (denominators $\le 1152$), so the tensor rank over $\Q$ satisfies
 $R_{\Q}(T)\le 24$. The certificate is a data file; correctness is checked in exact rational arithmetic
-(all $6\cdot10\cdot16=960$ coefficient identities). We also reproduce the Koszul-flattening lower bound
-$R(T)\ge 17$. A further exact computation shows that the certificate is locally rigid: near it, the set of all
+(all $6\cdot10\cdot16=960$ coefficient identities). We also reproduce the single-factor Koszul-flattening lower bound
+$R(T)\ge 17$ and sharpen it to $R(T)\ge 18$ with a multi-factor Koszul flattening
+$\Lambda^5A\otimes\Lambda^7B\to\Lambda^6A\otimes\Lambda^8B\otimes C$ (exact rank $615>17\cdot36$ over $\Q$). A further exact computation shows that the certificate is locally rigid: near it, the set of all
 decompositions with $24$ terms is a single orbit of $\mathrm{GL}_4\times(\text{per-term scalings})$, of dimension $63$; in particular the
 $\sqrt6$ in the sparse solution is a gauge artefact. We have \emph{not} compared $24$ with the literature on structured
 matrix multiplication, and we found no decomposition with fewer than $24$ terms: numerical attempts at $R=23$ produced only approximate
@@ -61,7 +62,8 @@ T:\ \mathfrak{so}_4\times \mathrm{Sym}_4\to M_4,\qquad T(A,B)=AB .
 \paragraph{Results.}
 \begin{enumerate}[label=(\arabic*),nosep]
 \item \tagE\ $R_{\Q}(T)\le 24$, by an explicit rational decomposition (Theorem~\ref{thm:ub}).
-\item \tagE\ $R(T)\ge 17$ over any field of characteristic $0$, by Koszul flattening with $p=3$ (Proposition~\ref{prop:lb}).
+\item \tagE\ $R(T)\ge 18$ over any field of characteristic $0$, by a multi-factor Koszul flattening of format $720\times720$ whose exact rank over $\Q$ is $615>17\cdot 36$
+ (Proposition~\ref{prop:lb18}); the single-factor Koszul flattening with $p=3$ gives only $R(T)\ge17$ (Proposition~\ref{prop:lb}).
 \item \tagE\ The same decomposition exists over $\Q(\sqrt6)$ in a sparser, more symmetric form, and an explicit
  rescaling that is an automorphism of $T$ turns it into the rational one (Section~\ref{sec:found}).
 \item \tagE/\tagA\ The stored decomposition is a smooth point of the variety of $24$-term decompositions, whose dimension there is $63=48+15$:
@@ -107,6 +109,7 @@ verify the file as stored, so a reader can audit the claim without trusting how 
 \end{remark}
 
 \section{The lower bound}\label{sec:lb}
+We first give the single-factor Koszul flattening ($R\ge17$), then a multi-factor one ($R\ge18$), which is the best bound in this paper.
 Let $V=F^6$ be the skew factor. For $0\le p\le5$ define the Koszul flattening
 \[
 \Phi_p:\ \Lambda^pV\otimes B^{*}\to\Lambda^{p+1}V\otimes C,\qquad
@@ -134,6 +137,36 @@ Consequently $R(T)\ge17$ over every field of characteristic $0$.
 \end{proposition}
 \emph{Verification.} \texttt{verification/code/koszul\_lower\_bound.py}; the matrices are built from the exact integer tensor.
 The bound is the Landsberg--Ottaviani Koszul-flattening argument specialised to this tensor; only Lemma~\ref{lem:flat} is used. \qed
+
+\paragraph{A multi-factor Koszul flattening: $R(T)\ge18$.}
+Write $A=\Q^6$, $B=\Q^{10}$, $C=\Q^{16}$ with bases $e_a$, $f_b$, $g_c$ (so $T=\sum T_{abc}\,e_a\otimes f_b\otimes g_c\in A\otimes B\otimes C$) and define
+\[
+K:\ \Lambda^5A\otimes\Lambda^7B\otimes\Lambda^0C\longrightarrow\Lambda^6A\otimes\Lambda^8B\otimes\Lambda^1C,\qquad
+\alpha\otimes\beta\otimes 1\ \longmapsto\ \sum_{a,b,c}T_{abc}\,(\alpha\wedge e_a)\otimes(\beta\wedge f_b)\otimes g_c .
+\]
+Both sides have dimension $6\cdot120=720=1\cdot45\cdot16$.
+\begin{lemma}[\tagA]\label{lem:mk}
+If $T$ has rank $R$, then $\rk K\le 36\,R$.
+\end{lemma}
+\begin{proof}
+$K$ depends linearly on $T$, so $\rk K\le\sum_r\rk K(u_r\otimes v_r\otimes w_r)$. For a rank-one tensor $u\otimes v\otimes w$ with $u,v,w\ne0$,
+$K=(\,\cdot\wedge u\,|\,\Lambda^5A)\otimes(\,\cdot\wedge v\,|\,\Lambda^7B)\otimes(1\mapsto w)$, and the rank of a tensor product of linear maps is the product of the ranks.
+As in Lemma~\ref{lem:flat}, $\alpha\mapsto\alpha\wedge u$ on $\Lambda^pF^n$ has kernel $u\wedge\Lambda^{p-1}F^n$, so its rank is $\binom np-\binom{n-1}{p-1}=\binom{n-1}{p}$.
+This is $\binom65-\binom54=\binom55=1$ on $\Lambda^5A$, and $\binom{10}7-\binom96=\binom97=36$ on $\Lambda^7B$; the third factor has rank $1=\binom{15}{0}$. The product is $36$.
+\end{proof}
+\begin{proposition}[\tagE]\label{prop:lb18}
+For the tensor $T$ of this paper, $\rk_{\Q}K=615$ (it is not of full rank $720$). Since $17\cdot36=612<615$, $R(T)\ge\lceil615/36\rceil=18$ over every field of characteristic $0$.
+\end{proposition}
+\emph{Verification.} \texttt{verification/code/multi\_koszul\_18.py} builds the sparse $720\times720$ integer matrix from the exact tensor and computes its rank modulo $2^{31}-1$ and $1000003$ (both $615$; a rank
+modulo a prime is a lower bound for the rank over $\Q$). \texttt{multi\_koszul\_exact\_scan.py} recomputes it exactly over $\Q$ (optional; needs SymPy, \texttt{DomainMatrix}) and gets $615$ as well.
+Only Lemma~\ref{lem:mk} is used. \qed
+\begin{remark}\label{rem:scan}
+\texttt{multi\_koszul\_exact\_scan.py} scans all multi-Koszul flattenings $\Lambda^{|u_1|}A\otimes\Lambda^{|u_2|}B\otimes\Lambda^{|u_3|}C\to\Lambda^{|u_1+1|}A\otimes\Lambda^{|u_2+1|}B\otimes\Lambda^{|u_3+1|}C$
+with $-n_j\le u_j\le n_j-1$ (a negative $u_j$ means contraction on the dual exterior power) whose dimension ceiling $\min(\text{source},\text{target})/\prod_j\binom{n_j-1}{f(u_j)}$ exceeds $17$ ($64$ candidates),
+computing exact ranks over $\Q$. The best bound in this family is $18$ (attained, e.g., at $u=(5,7,0)$ and at several dual indices); no candidate gives $19$.
+\texttt{multi\_koszul\_scan15.py} repeats the scan for the concise form $T'\in\Q^6\otimes\Q^{10}\otimes\Q^{15}$ (the trace-free coordinate $c=15$ is dropped; $R(T')=R(T)$) with ranks modulo two primes ($48$ candidates) and again finds the best bound $18$.
+This says nothing about other flattenings (e.g.\ larger Young flattenings), which were not computed.
+\end{remark}
 
 \section{How the certificate was found}\label{sec:found}
 This section is \tagH\ in its search part and \tagE\ in its final step; nothing in Sections~\ref{sec:ub}--\ref{sec:lb} depends on it.
@@ -261,7 +294,9 @@ rational file $=$ rescaling of the $\Q(\sqrt6)$ file & \tagE & \texttt{derive\_r
 $\dim\ker J=63$ (all variables), $51$ (zero pattern frozen) & \tagE & Prop.~\ref{prop:rigid}, \texttt{jacobian\_gauge.py}\\
 solutions near the stored point form one gauge orbit; $\sqrt6$ is a gauge artefact & \tagA & Lemma~\ref{lem:orbit}, Section~\ref{sec:rigid}\\
 flattening inequality & \tagA & Lemma~\ref{lem:flat}\\
-$R(T)\ge17$ & \tagE & Prop.~\ref{prop:lb}, \texttt{koszul\_lower\_bound.py}\\
+$R(T)\ge18$ & \tagE & Prop.~\ref{prop:lb18}, \texttt{multi\_koszul\_18.py}, \texttt{multi\_koszul\_exact\_scan.py}\\
+$R(T)\ge17$ (single-factor Koszul, superseded) & \tagE & Prop.~\ref{prop:lb}, \texttt{koszul\_lower\_bound.py}\\
+multi-factor flattening inequality & \tagA & Lemma~\ref{lem:mk}\\
 rescaling lemma & \tagA & Lemma~\ref{lem:resc}\\
 search procedure & \tagH & \texttt{search/} (not push-button)\\
 $R=23$, $22$: no exact solution; diverging approximations & \tagH & Section~\ref{sec:r23}, \texttt{search/r23/}\\
@@ -269,7 +304,7 @@ no signed-permutation symmetry of the $24$-term set & \tagH & \texttt{symmetry\_
 24 improves on the literature for this format & \tagU & not checked\\
 any decomposition with $R\le23$ & \tagU & none found; not excluded\\
 border rank $<24$ & \tagU & suggested only by diverging numerics\\
-lower bound $>17$ & \tagU & larger Young flattenings not computed\\\bottomrule
+lower bound $>18$ & \tagU & none in the scanned multi-Koszul family (Remark~\ref{rem:scan}); larger Young flattenings not computed\\\bottomrule
 \end{tabular}
 \end{center}
 \paragraph{Open problems.}

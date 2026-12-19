@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-19
+Changed (lower bound): **R(T) ≥ 18** (was 17).
+- New multi-factor Koszul flattening K_(5,7,0): Λ⁵A⊗Λ⁷B → Λ⁶A⊗Λ⁸B⊗C (720 × 720), rank 615 over ℚ (also mod 2³¹−1 and mod 1000003), rank-one multiplier 36, 17·36 = 612 < 615 ⇒ ⌈615/36⌉ = 18.
+  Paper Section 3 (Lemma `lem:mk`, Proposition `prop:lb18`, Remark on the scan), abstract, results list, status table, README, `verification/README.md` updated.
+- New scripts in `verification/code/`: `multi_koszul_18.py` (standard library), `multi_koszul_exact_scan.py` and `multi_koszul_scan15.py` (need SymPy; scan of the multi-Koszul family, best bound 18, none ≥ 19). Logs in `verification/logs/`, added to `run_all.sh`.
+- The earlier bound R ≥ 17 (single-factor, `koszul_lower_bound.py`) is kept as a superseded intermediate result; its script and log are unchanged.
+- Upper bound, data files and all other scripts unchanged. The comparison with the literature is still not done.
+
 ## 0.2.0 — 2026-12-19
 Added (no change to the certificate or to any earlier claim):
 - **Section 6, local rigidity** [E]/[A]: at the stored rational solution `dim ker J = 63 = 48 + 15` (per-term scalings + GL₄), and `51 = 48 + 3`

@@ -1,0 +1,8 @@
+K_(5,7,0)(T) dimensions: 720 x 720
+rank modulo primes: 615 615
+rank-one multiplier: 36
+certified lower bound: R_Q(T) >= ceil(615/36) = 18
+
+real	0m0.051s
+user	0m0.051s
+sys	0m0.000s
