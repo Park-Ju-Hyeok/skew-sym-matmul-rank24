@@ -1,6 +1,6 @@
 tensor identities over Q(sqrt6): 960/960 exact
 nonzero entries 379, of which involve sqrt(6): 188
 
-real	0m0.118s
-user	0m0.118s
-sys	0m0.000s
+real	0m0.146s
+user	0m0.136s
+sys	0m0.008s

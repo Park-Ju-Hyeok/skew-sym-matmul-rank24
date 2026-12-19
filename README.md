@@ -3,7 +3,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25238026.svg)](https://doi.org/10.5281/zenodo.25238026)
 
 **Author:** Park JuHyeok ([ORCID 0009-0003-7180-273X](https://orcid.org/0009-0003-7180-273X))  
-**Status:** working draft · 2026-12-15  
+**Status:** working draft · revised 2026-12-19 (first version 2026-12-15)  
 **Paper:** [`paper/main.pdf`](paper/main.pdf) (source: [`paper/main.tex`](paper/main.tex))
 
 ## Abstract
@@ -24,6 +24,8 @@ takes values in the 15-dimensional space of trace-free matrices. We give an expl
 | Upper bound | **R_ℚ(T) ≤ 24**, exact rational certificate: [`data/skewsym_r24_rational.json`](data/skewsym_r24_rational.json) |
 | Lower bound | **R(T) ≥ 17** (Koszul flattening, p = 3, rank Φ₃ = 165, ⌈165/10⌉ = 17) |
 | Intermediate solution | the same decomposition over ℚ(√6), sparser: [`data/skewsym_r24_Qsqrt6.json`](data/skewsym_r24_Qsqrt6.json) |
+| Local rigidity (new) | at the stored point the Jacobian kernel has dimension **63 = 48 + 15** (per-term scalings + GL₄); **51 = 48 + 3** with the zero pattern frozen. The solution set near the point is one gauge orbit, so the √6 is a gauge artefact of the pinning |
+| R ≤ 23 (new, exploratory) | no decomposition found; the best runs at R = 23 are approximate decompositions whose coefficients diverge — evidence only, not a bound |
 
 The data files hold `U` (6×24), `V` (10×24), `W` (16×24); the rational file stores fraction strings, the ℚ(√6) file stores pairs `[a, b]` meaning `a + b√6`.
 Conventions: `A = Σ x_a K_a` with `K_(i,j) = E_ij − E_ji` for `(i,j)` in `01,02,03,12,13,23`;
@@ -33,12 +35,12 @@ Conventions: `A = Σ x_a K_a` with `K_(i,j) = E_ij − E_ji` for `(i,j)` in `01,
 
 | Tag | Meaning | Where it applies |
 |---|---|---|
-| **[E]** | exact computer verification in rational arithmetic (`fractions.Fraction`), reproducible with the Python standard library | R ≤ 24 over ℚ (960/960 identities + 2000 random products); same over ℚ(√6); rational file = rescaling of the ℚ(√6) file; Koszul ranks ⇒ R ≥ 17 |
-| **[A]** | analytic argument written in the paper | flattening inequality; rescaling lemma (automorphisms of `T`) |
-| **[H]** | heuristic / exploratory, no claim depends on it | the numerical search that produced the solution (`search/`) |
-| **[Open]** | not checked | comparison of 24 with the literature for this format; any decomposition with R ≤ 23; lower bounds above 17 |
+| **[E]** | exact computer verification in rational arithmetic (`fractions.Fraction`), reproducible with the Python standard library | R ≤ 24 over ℚ (960/960 identities + 2000 random products); same over ℚ(√6); rational file = rescaling of the ℚ(√6) file; Koszul ranks ⇒ R ≥ 17; Jacobian kernel dimensions 63 / 51 (exact, ranks mod p) |
+| **[A]** | analytic argument written in the paper | flattening inequality; rescaling lemma (automorphisms of `T`); smooth point / orbit lemma (given the exact kernel dimensions) |
+| **[H]** | heuristic / exploratory, no claim depends on it | the numerical search that produced the solution (`search/`); the R ≤ 23 experiments (`search/r23/`); absence of signed-permutation symmetry of the 24-term set (floating point) |
+| **[Open]** | not checked | comparison of 24 with the literature for this format; any decomposition with R ≤ 23 (none found, not excluded); border rank < 24; other components / zero patterns of the 24-term variety; lower bounds above 17 |
 
-Reproduction status: every script in `verification/code/` was run on 2026-12-15 (Python 3.12.3) and passes; logs are in `verification/logs/`.
+Reproduction status: every script in `verification/code/` was run (Python 3.12.3; the first four on 2026-12-15, `jacobian_gauge.py` added and all re-run on 2026-12-19) and passes; logs are in `verification/logs/`.
 **The search that discovered the solution is not a push-button pipeline** (its intermediate state is not archived); the certificate is what is reproducible.
 This is not a machine-checked formal proof, and I have **not** checked whether 24 beats the best known value for this format. Open items are in Section 6 of the paper.
 
@@ -52,11 +54,12 @@ scripts/sanity_check.py        floating-point sanity check (not a certificate)
 scripts/multiply_24.py         usage example: A@B with 24 products
 verification/code/             exact verification scripts (standard library only)
 verification/logs/             run logs and environment
-verification/run_all.sh        re-run everything (< 5 s)
+verification/run_all.sh        re-run everything (< 15 s)
 verification/README.md         what was re-run / not re-run
 verification/report_discovery_2026-12-15.md   how the solution was found, incl. dead ends
 verification/notes_2026-12-13.md              earlier research notes (numerical R ≤ 24, Koszul table)
 search/                        exploratory discovery scripts (numpy / scipy / mpmath; not push-button)
+search/r23/                    R ≤ 23 experiments of 2026-12-19, with README recording every run (numpy / scipy)
 ```
 
 ## Reproduce
@@ -71,6 +74,7 @@ bash verification/run_all.sh
 # or one at a time
 python3 verification/code/verify_rational.py
 python3 verification/code/koszul_lower_bound.py
+python3 verification/code/jacobian_gauge.py
 
 # use the algorithm
 python3 scripts/multiply_24.py

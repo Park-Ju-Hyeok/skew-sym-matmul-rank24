@@ -32,7 +32,7 @@
 \title{An exact rational rank-$24$ bilinear algorithm for\\
 $4\times4$ skew-symmetric $\times$ symmetric matrix multiplication}
 \author{Park JuHyeok\\[2pt]\small ORCID: \href{https://orcid.org/0009-0003-7180-273X}{0009-0003-7180-273X}}
-\date{December 15, 2026\\[2pt]\small Working draft --- see Section~\ref{sec:status} for the proof status of each result}
+\date{December 19, 2026 (revised; first version December 15, 2026)\\[2pt]\small Working draft --- see Section~\ref{sec:status} for the proof status of each result}
 
 \begin{document}
 \maketitle
@@ -44,8 +44,11 @@ $15$-dimensional space of trace-free matrices. We give an explicit decomposition
 $24$ rank-one terms with rational coefficients (denominators $\le 1152$), so the tensor rank over $\Q$ satisfies
 $R_{\Q}(T)\le 24$. The certificate is a data file; correctness is checked in exact rational arithmetic
 (all $6\cdot10\cdot16=960$ coefficient identities). We also reproduce the Koszul-flattening lower bound
-$R(T)\ge 17$. We have \emph{not} compared $24$ with the literature on structured matrix multiplication, and we found no
-decomposition with fewer than $24$ terms. The paper has not been peer reviewed.
+$R(T)\ge 17$. A further exact computation shows that the certificate is locally rigid: near it, the set of all
+decompositions with $24$ terms is a single orbit of $\mathrm{GL}_4\times(\text{per-term scalings})$, of dimension $63$; in particular the
+$\sqrt6$ in the sparse solution is a gauge artefact. We have \emph{not} compared $24$ with the literature on structured
+matrix multiplication, and we found no decomposition with fewer than $24$ terms: numerical attempts at $R=23$ produced only approximate
+decompositions whose coefficients diverge (evidence only, not a bound). The paper has not been peer reviewed.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -61,6 +64,11 @@ T:\ \mathfrak{so}_4\times \mathrm{Sym}_4\to M_4,\qquad T(A,B)=AB .
 \item \tagE\ $R(T)\ge 17$ over any field of characteristic $0$, by Koszul flattening with $p=3$ (Proposition~\ref{prop:lb}).
 \item \tagE\ The same decomposition exists over $\Q(\sqrt6)$ in a sparser, more symmetric form, and an explicit
  rescaling that is an automorphism of $T$ turns it into the rational one (Section~\ref{sec:found}).
+\item \tagE/\tagA\ The stored decomposition is a smooth point of the variety of $24$-term decompositions, whose dimension there is $63=48+15$:
+ the orbit of the per-term scalings and of $\mathrm{GL}_4$ acting by automorphisms of $T$. With the zero pattern frozen the dimension is $51=48+3$ (the diagonal torus).
+ Consequently $\sqrt6$ is a gauge artefact of the pinning in the search (Section~\ref{sec:rigid}).
+\item \tagH\ Numerical attempts at $R=23$ and $R=22$ found no exact decomposition; the best runs are approximate decompositions with diverging coefficients
+ (Section~\ref{sec:r23}). This is evidence only.
 \end{enumerate}
 Section~\ref{sec:status} lists what is \emph{not} known (comparison with the literature, any rank below $24$).
 
@@ -134,7 +142,7 @@ This section is \tagH\ in its search part and \tagE\ in its final step; nothing 
 Levenberg--Marquardt from random starts finds real decompositions with $R=24$ (relative error $\approx10^{-15}$).
 Reweighted $\ell_1$ regularisation (IRLS) followed by refitting with a fixed zero pattern gave an exact (to $10^{-15}$) solution
 with $389$ of the $768$ entries equal to $0$. After normalising the per-term scalings $(u_r,w_r)\mapsto(\lambda u_r,\lambda^{-1}w_r)$,
-$(v_r,w_r)\mapsto(\mu v_r,\mu^{-1}w_r)$ the solution set near this point has dimension $3$.
+$(v_r,w_r)\mapsto(\mu v_r,\mu^{-1}w_r)$ the solution set near this point has dimension $3$ (Proposition~\ref{prop:rigid} below identifies this set exactly: it is the orbit of the diagonal torus).
 
 \paragraph{Pinning the remaining parameters \tagH.}
 Fixing one entry to $1/(2\sqrt6)$ and two others to $1/6$ and $4/21$ makes the point isolated; then $324$ of $328$ free
@@ -165,14 +173,82 @@ dividing those columns by $\sqrt6$ and multiplying $w_r$ by the (rational) power
 
 \begin{remark}
 The observation that this particular $P$ works is empirical (the parity pattern of the $\sqrt6$-entries, up to a global shift on the skew factor,
-equals $\epsilon_i+\epsilon_j$, $\epsilon_j+\epsilon_k$, $\epsilon_i+\epsilon_k$ for $\epsilon=(0,1,1,0)$). We do not know whether the
-presence of $\sqrt6$ in the sparse solution is intrinsic or an artefact of the zero pattern chosen by the search.
+equals $\epsilon_i+\epsilon_j$, $\epsilon_j+\epsilon_k$, $\epsilon_i+\epsilon_k$ for $\epsilon=(0,1,1,0)$). Section~\ref{sec:rigid} explains
+why: near the stored point the solutions with this zero pattern form one orbit of such rescalings, so the presence of $\sqrt6$ is an artefact of the
+pinning (a gauge choice), not an intrinsic feature of the problem. This is a local statement about this zero pattern.
 \end{remark}
 
 \paragraph{A caution.}
 An early identification of $\tfrac1{2\sqrt6}$ with \texttt{mpmath.findpoly} was an artefact: the polynomial $(1-24x^2)^3$ has a triple root, so it
 accepts numbers within $\sim10^{-17}$ of $1/(2\sqrt6)$ at a $10^{-38}$ tolerance. The values were in fact $2.8\cdot10^{-17}$ (relative) off.
 Only exact-arithmetic verification (Theorem~\ref{thm:ub}) should be trusted.
+
+\section{Local rigidity of the certificate}\label{sec:rigid}
+Let $\Phi(U,V,W)=\sum_{r=1}^{24}U_{\cdot r}\otimes V_{\cdot r}\otimes W_{\cdot r}-T$, a polynomial map in $768$ variables, and $J$ its Jacobian at the stored
+rational solution. Two families of tangent vectors lie in $\ker J$ for every solution.
+\begin{itemize}[nosep]
+\item \emph{Per-term scalings} (Lemma~\ref{lem:resc}, second statement): $24\cdot2=48$ vectors.
+\item \emph{Automorphisms of $T$.} For $X\in\mathfrak{gl}_4$ the infinitesimal automorphism
+ $\delta A=XA+AX^{T}$, $\delta B=-X^{T}B-BX$, $\delta C=XC-CX$ preserves $T$. On a decomposition, $u_r,v_r$ (functionals on $x,y$) move by the transposed maps and
+ $w_r$ (a vector in the output space) by the negative of the induced map on $C$-coordinates: $16$ vectors. The diagonal ones, $X=E_{ss}$, are the torus of Lemma~\ref{lem:resc}.
+\end{itemize}
+\begin{proposition}[\tagE]\label{prop:rigid}
+At the stored rational solution (a) these $48+16$ vectors lie in $\ker J$ (checked in exact rational arithmetic) and span a space of dimension $63$;
+(b) $\rk J\equiv705\pmod p$ for $p=1000003$, hence $\dim\ker J\le63$ over $\Q$. Therefore $\dim\ker J=63=48+15$.
+With the zero pattern frozen (only the $379$ nonzero entries vary): the $48$ scalings and the $4$ torus vectors span dimension $51$ and the restricted Jacobian has rank $328$ mod $p$,
+so $\dim\ker J_{\mathrm{pat}}=51=48+3$.
+\end{proposition}
+\emph{Verification.} \texttt{verification/code/jacobian\_gauge.py} (Python standard library only, about $7$\,s; log \texttt{verification/logs/jacobian\_gauge\_py.log}).
+A rank modulo a prime is a lower bound for the rank over $\Q$, which bounds the kernel from above; the gauge vectors are independent already mod $p$, hence over $\Q$. \qed
+
+\begin{lemma}[\tagA]\label{lem:orbit}
+Let $\mathcal X$ be the variety of $24$-term decompositions of $T$ (over $\mathbb R$ or $\mathbb C$) and $x_0$ the stored point. Then $x_0$ is a smooth point of $\mathcal X$,
+$\dim_{x_0}\mathcal X=63$, and near $x_0$ the variety $\mathcal X$ coincides with the orbit of $x_0$ under $\mathrm{GL}_4\times(\mathbb C^{*})^{48}$.
+The same holds for the variety $\mathcal X_{\mathrm{pat}}=\mathcal X\cap\{\text{entries outside the pattern}=0\}$, with dimension $51$ and the group
+(torus)$\times(\mathbb C^{*})^{48}$.
+\end{lemma}
+\begin{proof}
+The Zariski tangent space of $\mathcal X$ at $x_0$ lies in $\ker J$, of dimension $63$. The orbit lies in $\mathcal X$ and has dimension equal to the rank of the infinitesimal action, $63$.
+So $63\le\dim_{x_0}\mathcal X\le63$, the point is smooth, and the orbit is open in the component through $x_0$. The frozen-pattern case is identical with $51$.
+\end{proof}
+
+\paragraph{Consequences.}
+(1) \emph{$\sqrt6$ is a gauge artefact (local, \tagA\ given Proposition~\ref{prop:rigid}).} The set of dimension $3$ found in Section~\ref{sec:found} after normalising the per-term scalings is exactly the
+orbit of the diagonal torus $\diag(d_0,\dots,d_3)$ modulo scalars. Fixing an entry to $1/(2\sqrt6)$ selects one point of that orbit; the rational solution is another. The two files are related by the rescaling
+of Lemma~\ref{lem:resc}, verified entry by entry by \texttt{derive\_rational\_from\_Qsqrt6.py}. Hence no property of the problem forces $\sqrt6$ into a solution with this zero pattern.
+(2) \emph{Rigidity.} Near the stored point there is no continuous family of $24$-term decompositions other than the symmetry orbit.
+
+\paragraph{What this does not say.} It says nothing about other irreducible components of $\mathcal X$, about other zero patterns, about the closure of the orbit
+(where terms may degenerate at infinity), or about decompositions with fewer than $24$ terms, which are a different variety. It does \emph{not} show $R(T)=24$.
+
+\section{Attempts at $R\le23$}\label{sec:r23}
+This section is \tagH; nothing else depends on it. Scripts, parameters and raw numbers are in \texttt{search/r23/} (README), all on one CPU core.
+
+\paragraph{Method.} Levenberg--Marquardt on $|\Phi|^2+\mu|p|^2$ with $\mu$ decaying geometrically to $10^{-13}$ (the penalty balances the per-term scalings and removes the stalls of plain LM),
+from Gaussian starts. Reported errors are the unregularised relative error $|\Phi|/|T|$.
+
+\paragraph{Control and results.}
+\begin{center}
+\small
+\begin{tabular}{@{}lccl@{}}\toprule
+$R$ & starts & best / typical error & largest entry\\\midrule
+$24$ & $3$ & $2.5$--$4.4\cdot10^{-10}$ (still decreasing) & $1.3$--$1.6$\\
+$23$ & $7$ & $5.8\cdot10^{-4}$ (best), $1.0\cdot10^{-1}$--$1.4\cdot10^{-1}$ (worst) & $7.6$--$56$\\
+$22$ & $1$ & $1.9\cdot10^{-2}$ & $69$\\\bottomrule
+\end{tabular}
+\end{center}
+At $R=24$ all three starts approach an exact solution with bounded coefficients. At $R=23$ none does. Following two $R=23$ runs (about $2$ and $4.6$ minutes) with a slower schedule, the error keeps
+decreasing slowly ($2.8\cdot10^{-3}\to3.6\cdot10^{-4}$ for seed~$0$) while the largest term $|u_r||v_r||w_r|$ grows from $1.2\cdot10^{4}$ to $7.5\cdot10^{5}$ without levelling off.
+This is the typical signature of a \emph{diverging} approximate decomposition (border-rank-type behaviour), as opposed to convergence to an exact rank-$23$ decomposition.
+Two runs are far too few to infer anything about the border rank, and a local minimum with slow growth cannot be excluded.
+
+\paragraph{Symmetric ansatz.} Equivariant searches, with a cyclic group of automorphisms of $T$ ($\mathbb Z_2$ in four classes, $\mathbb Z_3$, $\mathbb Z_4$) permuting the terms,
+did \emph{not} find $R=24$ in the control experiments (best errors $2\cdot10^{-4}$ to $3\cdot10^{-1}$ from $1$--$8$ starts each); no $R=23$ symmetric search was run, since a failure in a
+setting that cannot find $R=24$ would be uninformative. Separately, among the $384$ signed permutations only $\pm I$ (which acts trivially) preserves the stored $24$-term set
+(\texttt{symmetry\_check.py}, floating point, one point of the $\mathrm{GL}_4$-orbit).
+
+\paragraph{Interpretation.} These runs give no decomposition with $R\le23$, and they are far too small to count as evidence that none exists. They do show that $R=23$ behaves
+qualitatively differently from $R=24$ under the same method.
 
 \section{Status of results and open items}\label{sec:status}
 \begin{center}
@@ -182,22 +258,28 @@ Claim & Tag & Where\\\midrule
 $R_{\Q}(T)\le24$ & \tagE & Thm.~\ref{thm:ub}, \texttt{verify\_rational.py}\\
 $R_{\Q(\sqrt6)}(T)\le24$ (intermediate) & \tagE & \texttt{verify\_Qsqrt6.py}\\
 rational file $=$ rescaling of the $\Q(\sqrt6)$ file & \tagE & \texttt{derive\_rational\_from\_Qsqrt6.py}\\
+$\dim\ker J=63$ (all variables), $51$ (zero pattern frozen) & \tagE & Prop.~\ref{prop:rigid}, \texttt{jacobian\_gauge.py}\\
+solutions near the stored point form one gauge orbit; $\sqrt6$ is a gauge artefact & \tagA & Lemma~\ref{lem:orbit}, Section~\ref{sec:rigid}\\
 flattening inequality & \tagA & Lemma~\ref{lem:flat}\\
 $R(T)\ge17$ & \tagE & Prop.~\ref{prop:lb}, \texttt{koszul\_lower\_bound.py}\\
 rescaling lemma & \tagA & Lemma~\ref{lem:resc}\\
 search procedure & \tagH & \texttt{search/} (not push-button)\\
+$R=23$, $22$: no exact solution; diverging approximations & \tagH & Section~\ref{sec:r23}, \texttt{search/r23/}\\
+no signed-permutation symmetry of the $24$-term set & \tagH & \texttt{symmetry\_check.py}\\
 24 improves on the literature for this format & \tagU & not checked\\
-any decomposition with $R\le23$ & \tagU & none found\\
+any decomposition with $R\le23$ & \tagU & none found; not excluded\\
+border rank $<24$ & \tagU & suggested only by diverging numerics\\
 lower bound $>17$ & \tagU & larger Young flattenings not computed\\\bottomrule
 \end{tabular}
 \end{center}
 \paragraph{Open problems.}
-(i) Determine the best known bound for $\mathfrak{so}_4\times\mathrm{Sym}_4$ and compare. (ii) Search for $R\le23$ (numerical attempts at $23$ and $22$
-in earlier exploration all failed to converge, which is evidence only). (iii) Better lower bounds. (iv) Whether the construction generalises to other $n$.
+(i) Determine the best known bound for $\mathfrak{so}_4\times\mathrm{Sym}_4$ and compare. (ii) Search for $R\le23$ with bounded coefficients and many more starts (the attempts of Section~\ref{sec:r23} and the earlier exploration found
+only diverging approximations, which is evidence only); a symmetric ansatz needs a setting that first finds $R=24$. (iii) Better lower bounds. (iv) Whether the construction generalises to other $n$.
+(v) Whether the border rank of $T$ is below $24$, and whether other components or zero patterns of the $24$-term variety exist beyond the orbit of Lemma~\ref{lem:orbit}.
 
 \section*{AI-assistance statement}
-This work was produced with substantial AI assistance (Claude, Anthropic): the numerical search, the identification of the algebraic structure, the verification scripts, and
-the text of this note. The author takes responsibility for the contents. The paper has \emph{not} been peer reviewed; the claims marked \tagE\ rest on short exact-arithmetic scripts included in the repository,
+This work was produced with substantial AI assistance (Claude, Anthropic): the numerical search, the identification of the algebraic structure, the verification scripts (including the rigidity computation), the
+$R\le23$ experiments, and the text of this note. The author takes responsibility for the contents. The paper has \emph{not} been peer reviewed; the claims marked \tagE\ rest on short exact-arithmetic scripts included in the repository,
 which a reader can and should re-run.
 
 \end{document}
