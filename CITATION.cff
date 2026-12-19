@@ -8,6 +8,6 @@ authors:
 version: "0.2.0"
 date-released: 2026-12-19
 type: report
-doi: 10.5281/zenodo.25238026
+doi: 10.5281/zenodo.25416284
 repository-code: "https://github.com/Park-Ju-Hyeok/skew-sym-matmul-rank24"
 license: MIT
